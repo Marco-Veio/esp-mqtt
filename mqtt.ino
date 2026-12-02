@@ -37,12 +37,12 @@ void setup() {
 }
 
 void loop() {
-  while (!client.connected()) {
+  while (!mqtt.connected()) {
     Serial.println("Conectando MQTT...");
     String clientId = "ESP32-" + String(random(0xffff), HEX);
     
-    if (client.connect(clientId.c_str())) {
-      client.subscribe(TOPIC);
+    if (mqtt.connect(clientId.c_str())) {
+      mqtt.subscribe(TOPIC);
       Serial.println("Conectado ao MQTT!");
     } else {
       Serial.print("Conexão falhou!");
