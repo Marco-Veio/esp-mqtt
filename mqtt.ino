@@ -5,6 +5,7 @@
 const char *BROKER = "broker.hivemq.com";
 const int PORT = 1883;
 const char *TOPIC = "";
+const int BUTTON_PIN = 4;
 
 WiFiManager wm;
 WiFiClient espClient;
@@ -15,10 +16,21 @@ void callback(char *topic, byte *payload, unsigned int length) {
   for (int i = 0; i < length; i++) {
     leitura += (char)payload[i];
   }
+  leitura.trim();
   Serial.println(leitura);
+
+  if(leitura == "ligar") {
+    digitalWrite(LED_BUILTIN, HIGH);
+  }
+  if(leitura == "desligar") {
+    digitalWrite(LED_BUILTIN, LOW);
+  }
 }
 
 void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT);
+  
   Serial.begin(115200);
   Serial.println("Conectando WiFi...");
   
@@ -37,6 +49,13 @@ void setup() {
 }
 
 void loop() {
+  if(digitalRead(BUTTON_PIN)) {
+    Serial.println("Resetando configurações de rede...");
+    wm.resetSettings();
+    delay(500);
+    ESP.restart();
+  }
+  
   while (!mqtt.connected()) {
     Serial.println("Conectando MQTT...");
     String clientId = "ESP32-" + String(random(0xffff), HEX);
